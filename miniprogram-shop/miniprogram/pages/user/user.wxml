@@ -1,0 +1,325 @@
+<template>
+  <div class="user-container">
+    <!-- 用户信息 -->
+    <view class="user-header" wx:if="{{userInfo}}">
+      <image class="avatar" src="{{userInfo.avatar}}" mode="aspectFill" />
+      <view class="user-info">
+        <text class="nickname">{{userInfo.nickname || '微信用户'}}</text>
+        <text class="phone" wx:if="{{userInfo.phone}}">{{userInfo.phone}}</text>
+      </view>
+    </view>
+
+    <!-- 积分卡片 -->
+    <view class="points-card">
+      <view class="points-box">
+        <text class="points-num">{{userInfo.points || 0}}</text>
+        <text class="points-label">我的积分</text>
+      </view>
+      <view class="points-actions">
+        <button class="action-btn" bindtap="goSignin">每日签到</button>
+        <button class="action-btn" bindtap="goPointsLog">积分记录</button>
+      </view>
+    </view>
+
+    <!-- 订单入口 -->
+    <view class="order-section">
+      <view class="section-title">我的订单</view>
+      <view class="order-menu">
+        <view class="order-item" bindtap="goOrderList" data-status="0">
+          <text class="icon">💰</text>
+          <text>待支付</text>
+        </view>
+        <view class="order-item" bindtap="goOrderList" data-status="1">
+          <text class="icon">📦</text>
+          <text>待发货</text>
+        </view>
+        <view class="order-item" bindtap="goOrderList" data-status="2">
+          <text class="icon">🚚</text>
+          <text>待收货</text>
+        </view>
+        <view class="order-item" bindtap="goOrderList" data-status="3">
+          <text class="icon">✅</text>
+          <text>已完成</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 功能菜单 -->
+    <view class="menu-section">
+      <view class="menu-item" bindtap="goAddress">
+        <text>收货地址</text>
+        <text class="arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="goInvite">
+        <text>邀请好友</text>
+        <text class="arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="goService">
+        <text>联系客服</text>
+        <text class="arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="goAbout">
+        <text>关于我们</text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 退出登录 -->
+    <button class="logout-btn" bindtap="logout">退出登录</button>
+  </div>
+</template>
+
+<script>
+Page({
+  data: {
+    userInfo: null
+  },
+
+  onShow() {
+    this.loadUserInfo();
+  },
+
+  loadUserInfo() {
+    const app = getApp();
+    if (app.globalData.userInfo) {
+      this.setData({
+        userInfo: app.globalData.userInfo
+      });
+    } else {
+      const token = wx.getStorageSync('token');
+      if (token) {
+        wx.request({
+          url: app.globalData.baseUrl + '/user/info',
+          header: {
+            'Authorization': 'Bearer ' + token
+          },
+          success: (res) => {
+            if (res.data.code === 200) {
+              this.setData({
+                userInfo: res.data.data
+              });
+              app.globalData.userInfo = res.data.data;
+            }
+          }
+        });
+      }
+    }
+  },
+
+  goSignin() {
+    wx.request({
+      url: getApp().globalData.baseUrl + '/auth/signin',
+      method: 'POST',
+      header: {
+        'Authorization': 'Bearer ' + wx.getStorageSync('token')
+      },
+      success: (res) => {
+        if (res.data.code === 200) {
+          wx.showToast({
+            title: '签到成功，+20 积分',
+            icon: 'success'
+          });
+          this.loadUserInfo();
+        } else {
+          wx.showToast({
+            title: res.data.message || '签到失败',
+            icon: 'none'
+          });
+        }
+      }
+    });
+  },
+
+  goPointsLog() {
+    wx.navigateTo({
+      url: '/pages/user/points-log'
+    });
+  },
+
+  goOrderList(e) {
+    const status = e.currentTarget.dataset.status;
+    wx.navigateTo({
+      url: '/pages/order/order?status=' + status
+    });
+  },
+
+  goAddress() {
+    wx.navigateTo({
+      url: '/pages/user/address'
+    });
+  },
+
+  goInvite() {
+    const inviteCode = this.data.userInfo?.inviteCode;
+    if (inviteCode) {
+      wx.showModal({
+        title: '邀请好友',
+        content: '您的邀请码：' + inviteCode + '\n分享给好友，双方都可获得积分奖励！',
+        showCancel: false
+      });
+    }
+  },
+
+  goService() {
+    wx.makePhoneCall({
+      phoneNumber: '400-888-8888'
+    });
+  },
+
+  goAbout() {
+    wx.navigateTo({
+      url: '/pages/user/about'
+    });
+  },
+
+  logout() {
+    wx.showModal({
+      title: '提示',
+      content: '确定要退出登录吗？',
+      success: (res) => {
+        if (res.confirm) {
+          wx.clearStorageSync();
+          const app = getApp();
+          app.globalData.token = '';
+          app.globalData.userInfo = null;
+          
+          wx.showToast({
+            title: '已退出登录',
+            icon: 'success'
+          });
+          
+          setTimeout(() => {
+            wx.redirectTo({
+              url: '/pages/login/login'
+            });
+          }, 1000);
+        }
+      }
+    });
+  }
+});
+</script>
+
+<style>
+.user-container {
+  padding: 30rpx;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+.user-header {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 40rpx 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  margin-right: 30rpx;
+}
+
+.nickname {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.phone {
+  font-size: 28rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+
+.points-card {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: #fff;
+  padding: 40rpx 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.points-num {
+  font-size: 72rpx;
+  font-weight: bold;
+}
+
+.points-label {
+  font-size: 28rpx;
+  opacity: 0.8;
+}
+
+.points-actions {
+  display: flex;
+  margin-top: 30rpx;
+}
+
+.action-btn {
+  flex: 1;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  padding: 20rpx 0;
+}
+
+.order-section, .menu-section {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 30rpx;
+}
+
+.order-menu {
+  display: flex;
+  justify-content: space-around;
+}
+
+.order-item {
+  text-align: center;
+}
+
+.icon {
+  font-size: 48rpx;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #eee;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.arrow {
+  color: #ccc;
+  font-size: 40rpx;
+}
+
+.logout-btn {
+  background: #fff;
+  color: #e74c3c;
+  border-radius: 50rpx;
+  font-size: 30rpx;
+  padding: 25rpx 0;
+}
+</style>

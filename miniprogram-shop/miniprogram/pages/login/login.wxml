@@ -1,0 +1,33 @@
+<view class="container">
+  <view class="logo-box">
+    <image class="logo" src="/images/logo.png" mode="aspectFit" />
+    <text class="app-name">商城</text>
+  </view>
+
+  <view class="login-box">
+    <button class="wechat-login-btn" bindtap="wechatLogin" wx:if="{{!hasUserInfo}}">
+      <image class="wechat-icon" src="/images/wechat.png" mode="aspectFit" />
+      <text>微信一键登录</text>
+    </button>
+
+    <view class="user-info-box" wx:if="{{hasUserInfo}}">
+      <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
+      <text class="nickname">{{userInfo.nickName}}</text>
+    </view>
+
+    <button class="phone-btn" bindtap="getPhoneNumber" wx:if="{{!hasPhone}}">
+      绑定手机号
+    </button>
+
+    <view class="invite-box" wx:if="{{inviteCode}}">
+      <text>推荐人：{{inviteCode}}</text>
+    </view>
+  </view>
+
+  <view class="tips">
+    <text>登录即代表您同意</text>
+    <text class="link">《用户协议》</text>
+    <text>和</text>
+    <text class="link">《隐私政策》</text>
+  </view>
+</view>

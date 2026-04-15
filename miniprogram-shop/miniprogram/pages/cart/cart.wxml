@@ -1,0 +1,38 @@
+<view class="container" wx:if="{{cartList.length > 0}}">
+  <!-- 购物车列表 -->
+  <view class="cart-item" wx:for="{{cartList}}" wx:key="id">
+    <checkbox checked="{{item.selected}}" bindtap="toggleSelect" data-id="{{item.id}}" />
+    <image class="product-image" src="{{item.image}}" mode="aspectFill" bindtap="goDetail" data-id="{{item.id}}" />
+    <view class="product-info">
+      <view class="product-name">{{item.name}}</view>
+      <view class="product-price">¥{{item.price}}</view>
+      <view class="count-box">
+        <view class="count-btn" bindtap="decreaseCount" data-id="{{item.id}}">-</view>
+        <text class="count-num">{{item.count}}</text>
+        <view class="count-btn" bindtap="increaseCount" data-id="{{item.id}}">+</view>
+      </view>
+    </view>
+    <view class="delete-btn" bindtap="deleteItem" data-id="{{item.id}}">删除</view>
+  </view>
+
+  <!-- 底部结算栏 -->
+  <view class="footer-bar">
+    <view class="select-all-box" bindtap="toggleSelectAll">
+      <checkbox checked="{{allSelected}}" />
+      <text>全选</text>
+    </view>
+    <view class="total-box">
+      <text>合计：¥{{totalPrice}}</text>
+    </view>
+    <view class="checkout-btn" bindtap="checkout">
+      结算 ({{selectedCount}})
+    </view>
+  </view>
+</view>
+
+<!-- 空购物车 -->
+<view class="empty-cart" wx:else>
+  <image class="empty-image" src="/images/empty-cart.png" mode="aspectFit" />
+  <text class="empty-text">购物车是空的</text>
+  <button class="go-shopping-btn" bindtap="goShopping">去逛逛</button>
+</view>

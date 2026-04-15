@@ -1,0 +1,31 @@
+<view class="container">
+  <!-- 商品图片 -->
+  <swiper class="product-swiper" indicator-dots autoplay circular>
+    <swiper-item wx:for="{{product.images}}" wx:key="*this">
+      <image class="product-image" src="{{item}}" mode="aspectFill" />
+    </swiper-item>
+  </swiper>
+
+  <!-- 商品信息 -->
+  <view class="product-info-box">
+    <view class="product-price">¥{{product.price}}</view>
+    <view class="product-name">{{product.name}}</view>
+    <view class="product-sales">已售 {{product.sales}} 件</view>
+    <view class="product-stock">库存 {{product.stock}} 件</view>
+  </view>
+
+  <!-- 商品详情 -->
+  <view class="product-detail">
+    <view class="detail-title">商品详情</view>
+    <rich-text nodes="{{product.description}}"></rich-text>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="footer-bar">
+    <view class="action-btn" bindtap="addToCart">
+      <text class="btn-icon">🛒</text>
+      <text>购物车</text>
+    </view>
+    <view class="buy-btn" bindtap="buyNow">立即购买</view>
+  </view>
+</view>
