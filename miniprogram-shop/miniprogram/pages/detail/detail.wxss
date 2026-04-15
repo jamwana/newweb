@@ -1,0 +1,87 @@
+page {
+  padding-bottom: 120rpx;
+}
+
+.product-swiper {
+  height: 700rpx;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+}
+
+.product-info-box {
+  background: #fff;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.product-price {
+  color: #e74c3c;
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.product-name {
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 15rpx;
+}
+
+.product-sales,
+.product-stock {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 10rpx;
+}
+
+.product-detail {
+  background: #fff;
+  padding: 30rpx;
+}
+
+.detail-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.footer-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #fff;
+  border-top: 1rpx solid #eee;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 40rpx;
+  color: #666;
+  font-size: 24rpx;
+}
+
+.btn-icon {
+  font-size: 40rpx;
+  margin-bottom: 5rpx;
+}
+
+.buy-btn {
+  flex: 1;
+  background: linear-gradient(to right, #e74c3c, #c0392b);
+  color: #fff;
+  text-align: center;
+  padding: 25rpx 0;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  margin-left: 30rpx;
+}
